@@ -1,0 +1,116 @@
+---
+import '@fontsource/anton';
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/500.css';
+import '@fontsource/poppins/600.css';
+import '@fontsource/poppins/800.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { altPath, socials, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** false für Seiten ohne Übersetzung (Impressum, Datenschutz, News) */
+  translated?: boolean;
+}
+const { lang, title, description, noindex = false, translated = true } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const alternate = translated
+  ? new URL(altPath(lang, Astro.url.pathname), Astro.site)
+  : null;
+const ogImage = new URL('/og-image.jpg', Astro.site);
+
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'GTA6Dossier',
+  url: Astro.site?.href,
+  logo: ogImage.href,
+  description:
+    lang === 'de'
+      ? 'Unabhängiges Fan-Projekt mit recherchierten News, Fakten-Checks und Analysen zu Grand Theft Auto VI.'
+      : 'Independent fan project with researched news, fact checks and analysis on Grand Theft Auto VI.',
+  sameAs: Object.values(socials),
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical.href} />
+    {
+      alternate && (
+        <>
+          <link
+            rel="alternate"
+            hreflang={lang === 'de' ? 'en' : 'de'}
+            href={alternate.href}
+          />
+          <link rel="alternate" hreflang={lang} href={canonical.href} />
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={new URL(lang === 'de' ? Astro.url.pathname : altPath(lang, Astro.url.pathname), Astro.site).href}
+          />
+        </>
+      )
+    }
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GTA6Dossier" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={ogImage.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@gta6dossier" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} is:inline />
+  </head>
+  <body>
+    <Header lang={lang} />
+    <slot />
+    <Footer lang={lang} />
+
+    <script>
+      // Scroll-Reveals: nativ per CSS Scroll-Driven Animations,
+      // IntersectionObserver als Fallback. Ohne JS bleibt alles sichtbar,
+      // Reduced Motion deaktiviert den Effekt komplett.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const els = document.querySelectorAll('[data-reveal]');
+        if (CSS.supports('animation-timeline: view()')) {
+          els.forEach((el) => el.classList.add('reveal-view'));
+        } else {
+          els.forEach((el) => el.classList.add('reveal'));
+          const io = new IntersectionObserver(
+            (entries) =>
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('in');
+                  io.unobserve(entry.target);
+                }
+              }),
+            { threshold: 0.15 },
+          );
+          els.forEach((el) => io.observe(el));
+        }
+      }
+    </script>
+  </body>
+</html>

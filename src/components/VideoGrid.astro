@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import VideoCard from './VideoCard.astro';
+import { t, toIsoDuration, type Lang } from '../i18n/ui';
+
+interface Props {
+  videos: CollectionEntry<'videos'>[];
+  lang: Lang;
+}
+const { videos, lang } = Astro.props;
+
+/* Strukturierte Daten: ItemList mit VideoObject je Embed */
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: videos.map((v, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'VideoObject',
+      name: v.data.title,
+      description: v.data.description ?? v.data.title,
+      uploadDate: v.data.pubDate.toISOString().slice(0, 10),
+      duration: toIsoDuration(v.data.duration),
+      thumbnailUrl: new URL('/og-image.jpg', Astro.site).href,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${v.data.youtubeId}`,
+      inLanguage: v.data.lang,
+    },
+  })),
+};
+---
+
+<div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
+  {videos.map((video, i) => <VideoCard video={video} lang={lang} index={i} />)}
+</div>
+<p class="mt-6 text-xs text-[#7d6a9e]">{t(lang, 'videos.consent')}</p>
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+
+<script>
+  // Zwei-Klick-Lösung: Der YouTube-Player (youtube-nocookie.com) wird erst
+  // nach explizitem Klick auf das Vorschaubild geladen.
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-embed]');
+    if (!btn || !btn.dataset.yt) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'relative aspect-video w-full';
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.yt)}?autoplay=1`;
+    iframe.title = btn.dataset.title ?? 'YouTube Video';
+    iframe.allow =
+      'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.className = 'absolute inset-0 h-full w-full border-0';
+    wrapper.append(iframe);
+    btn.replaceWith(wrapper);
+  });
+</script>

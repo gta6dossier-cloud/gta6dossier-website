@@ -1,0 +1,27 @@
+---
+/**
+ * Phase 2: Diese Route wird später aus der "news"-Content-Collection
+ * befüllt (automatisch per Python-Digest-Pipeline). In Phase 1 nur
+ * als Platzhalter-Route vorbereitet.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  lang="de"
+  title="GTA 6 News | GTA6Dossier"
+  description="Kurzmeldungen zu GTA 6 – bald verfügbar."
+  translated={false}
+  noindex
+>
+  <section class="py-19">
+    <div class="wrap text-center">
+      <h1 class="sec-title mb-6 inline-block text-[clamp(1.9rem,4.5vw,2.8rem)]">News</h1>
+      <p class="mx-auto max-w-[480px] text-dim">
+        Hier erscheinen bald tagesaktuelle Kurzmeldungen zu GTA VI. Bis dahin gibt es
+        alle News als Video auf unseren Kanälen.
+      </p>
+      <a class="btn btn-ghost mt-8" href="/videos/">Zu den Videos</a>
+    </div>
+  </section>
+</BaseLayout>

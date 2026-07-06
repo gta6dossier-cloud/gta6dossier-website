@@ -1,0 +1,29 @@
+---
+import { iconPaths, type IconName } from './icons';
+import { socials } from '../i18n/ui';
+
+const labels: Record<IconName, string> = {
+  youtube: 'YouTube',
+  tiktok: 'TikTok',
+  instagram: 'Instagram',
+  x: 'X',
+};
+---
+
+<div class="flex gap-2.5" aria-label="Social Media">
+  {
+    (Object.keys(iconPaths) as IconName[]).map((name) => (
+      <a
+        href={socials[name]}
+        aria-label={labels[name]}
+        rel="noopener"
+        target="_blank"
+        class="grid size-8 place-items-center rounded-lg border border-white/15 text-dim transition-all duration-200 hover:border-pink hover:text-pink hover:shadow-[0_0_12px_rgba(255,45,149,0.5)]"
+      >
+        <svg viewBox="0 0 24 24" class="size-[15px] fill-current" aria-hidden="true">
+          <path d={iconPaths[name]} />
+        </svg>
+      </a>
+    ))
+  }
+</div>

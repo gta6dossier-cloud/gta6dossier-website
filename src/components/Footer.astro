@@ -1,0 +1,33 @@
+---
+import { routes, t, type Lang } from '../i18n/ui';
+import SocialIcons from './SocialIcons.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const r = routes[lang];
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-pink/25 bg-footer pt-11 pb-8">
+  <div class="wrap">
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-7">
+      <a href={r.home} class="font-display text-xl tracking-wider uppercase">
+        GTA6<span class="text-grad">DOSSIER</span>
+      </a>
+      <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-dim" aria-label="Footer">
+        <a href={r.videos} class="hover:text-cyan">{t(lang, 'nav.videos')}</a>
+        <a href={r.about} class="hover:text-cyan">{t(lang, 'nav.about')}</a>
+        <a href="/impressum/" class="hover:text-cyan">{t(lang, 'footer.impressum')}</a>
+        <a href="/datenschutz/" class="hover:text-cyan">{t(lang, 'footer.datenschutz')}</a>
+      </nav>
+      <SocialIcons />
+    </div>
+    <p
+      class="max-w-[720px] border-l-[3px] border-amber pl-3.5 text-xs leading-7 text-[#7d6a9e]"
+    >
+      {t(lang, 'footer.disclaimer')} © {year} GTA6Dossier
+    </p>
+  </div>
+</footer>

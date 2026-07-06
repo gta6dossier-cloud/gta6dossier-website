@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VideoGrid from '../../components/VideoGrid.astro';
+import { socials } from '../../i18n/ui';
+
+const videos = (await getCollection('videos', ({ data }) => data.lang === 'en')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout
+  lang="en"
+  title="GTA 6 Videos – News, Fact Checks & Analysis | GTA6Dossier"
+  description="All GTA 6 videos by GTA6Dossier: release analysis, price and edition fact checks, leak roundups and map comparisons – researched, not clickbait."
+>
+  <section class="py-19">
+    <div class="wrap">
+      <div class="mb-9 flex flex-wrap items-baseline justify-between gap-4">
+        <h1 class="sec-title text-[clamp(1.9rem,4.5vw,2.8rem)]">Videos</h1>
+        <a
+          class="text-sm font-semibold text-cyan hover:[text-shadow:0_0_10px_rgba(0,229,255,0.7)]"
+          href={socials.youtube}
+          rel="noopener"
+          target="_blank">All videos on YouTube →</a
+        >
+      </div>
+      <p class="mb-9 max-w-[640px] text-dim">
+        Researched analysis and fact checks on Grand Theft Auto VI – new every week in
+        German and English.
+      </p>
+      <VideoGrid videos={videos} lang="en" />
+    </div>
+  </section>
+</BaseLayout>

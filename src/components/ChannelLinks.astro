@@ -1,0 +1,55 @@
+---
+import { iconPaths, type IconName } from './icons';
+import { socials, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const channels: { name: IconName; label: string; note: Record<Lang, string> }[] = [
+  {
+    name: 'youtube',
+    label: 'YouTube',
+    note: { de: 'News & Analysen als Video', en: 'News & analysis on video' },
+  },
+  {
+    name: 'tiktok',
+    label: 'TikTok',
+    note: { de: 'Shorts & schnelle Updates', en: 'Shorts & quick updates' },
+  },
+  {
+    name: 'instagram',
+    label: 'Instagram',
+    note: { de: 'Reels & Grafiken', en: 'Reels & graphics' },
+  },
+  {
+    name: 'x',
+    label: 'X',
+    note: { de: 'Breaking News zuerst', en: 'Breaking news first' },
+  },
+];
+---
+
+<div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
+  {
+    channels.map((ch) => (
+      <a
+        href={socials[ch.name]}
+        rel="noopener"
+        target="_blank"
+        class="vid-card block rounded-[14px] border border-white/[0.07] bg-raise p-6 text-center"
+        data-reveal
+      >
+        <span class="bg-grad mx-auto mb-4 grid size-11 place-items-center rounded-[10px] shadow-[0_0_18px_rgba(255,45,149,0.4)]">
+          <svg viewBox="0 0 24 24" class="size-5 fill-white" aria-hidden="true">
+            <path d={iconPaths[ch.name]} />
+          </svg>
+        </span>
+        <span class="block font-extrabold">{ch.label}</span>
+        <span class="block text-sm text-cyan">@gta6dossier</span>
+        <span class="mt-1 block text-xs text-dim">{ch.note[lang]}</span>
+      </a>
+    ))
+  }
+</div>

@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import thumbPlaceholder from '../assets/thumb-placeholder.jpg';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  video: CollectionEntry<'videos'>;
+  lang: Lang;
+  /** Index für die Farbvariante des Platzhalter-Thumbnails (t1–t6) */
+  index?: number;
+  eager?: boolean;
+}
+const { video, lang, index = 0, eager = false } = Astro.props;
+const { title, youtubeId, duration, pubDate, lang: videoLang } = video.data;
+
+const dateFormat = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
+  dateStyle: 'long',
+});
+---
+
+<article
+  class="vid-card overflow-hidden rounded-[14px] border border-white/[0.07] bg-raise"
+  data-reveal
+>
+  {/* Facade-Pattern: erst nach Klick wird der Player von youtube-nocookie.com geladen */}
+  <button
+    type="button"
+    class:list={['relative block aspect-video w-full cursor-pointer', `t${(index % 6) + 1}`]}
+    data-embed
+    data-yt={youtubeId}
+    data-title={title}
+    aria-label={`${t(lang, 'videos.play')}: ${title}`}
+  >
+    <Image
+      src={thumbPlaceholder}
+      alt=""
+      widths={[400, 640]}
+      sizes="(max-width: 760px) 100vw, 360px"
+      loading={eager ? 'eager' : 'lazy'}
+      class="absolute inset-0 h-full w-full object-cover"
+    />
+    <span
+      class="absolute top-2.5 left-2.5 rounded-md border border-cyan/50 bg-deep/80 px-2 py-[3px] text-[0.62rem] font-semibold tracking-[0.12em] text-cyan"
+    >
+      {videoLang.toUpperCase()}
+    </span>
+    <span
+      class="play-btn absolute top-1/2 left-1/2 grid size-13 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-cyan bg-deep/65 shadow-[0_0_20px_rgba(0,229,255,0.5)]"
+    >
+      <svg viewBox="0 0 24 24" class="ml-[3px] size-[18px] fill-cyan" aria-hidden="true">
+        <path d="M8 5v14l11-7z"></path>
+      </svg>
+    </span>
+    <span
+      class="absolute right-2.5 bottom-2.5 rounded-[5px] bg-black/75 px-[7px] py-[2px] text-xs font-semibold"
+    >
+      {duration}
+    </span>
+  </button>
+  <div class="px-4.5 pt-4 pb-4.5">
+    <h3 class="mb-1.5 text-[0.98rem] leading-normal font-semibold">{title}</h3>
+    <time datetime={pubDate.toISOString().slice(0, 10)} class="text-[0.76rem] text-dim">
+      {dateFormat.format(pubDate)}
+    </time>
+  </div>
+</article>

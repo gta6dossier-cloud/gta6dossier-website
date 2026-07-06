@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import heroSky from '../assets/hero-sky.jpg';
+import Countdown from './Countdown.astro';
+import { routes, socials, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const r = routes[lang];
+
+const copy = {
+  de: {
+    eyebrow: 'Unabhängiges Fan-Dossier · Zweisprachig DE/EN',
+    sub: 'Recherchierte News, Fakten-Checks und Analysen zu Grand Theft Auto VI. Keine Clickbait-Leaks, sondern eingeordnete Quellen.',
+    ctaPrimary: 'YouTube-Kanal abonnieren',
+    ctaSecondary: 'Neueste Videos',
+  },
+  en: {
+    eyebrow: 'Independent fan dossier · Bilingual DE/EN',
+    sub: 'Researched news, fact checks and analysis on Grand Theft Auto VI. No clickbait leaks, just sourced and verified information.',
+    ctaPrimary: 'Subscribe on YouTube',
+    ctaSecondary: 'Latest videos',
+  },
+}[lang];
+---
+
+<section class="relative overflow-hidden text-center">
+  {/* Ebene 1: Hero-Hintergrund OHNE Sonne und OHNE Grid (leerer Himmel) */}
+  <Image
+    src={heroSky}
+    alt=""
+    aria-hidden="true"
+    loading="eager"
+    fetchpriority="high"
+    widths={[640, 1024, 1600]}
+    sizes="100vw"
+    class="absolute inset-0 h-full w-full object-cover object-bottom"
+  />
+  {/* Abdunklung oben für Lesbarkeit, Auslauf zum Horizont */}
+  <div
+    class="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,7,31,0.88)_0%,rgba(18,7,31,0.45)_42%,rgba(18,7,31,0)_68%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  {/* Ebene 2: animiertes Neon-Grid als CSS-Ebene (nicht im Bild) */}
+  <div class="grid-floor" aria-hidden="true">
+    <div class="grid-plane"></div>
+  </div>
+
+  <div class="wrap relative z-[3] pt-[70px]">
+    <span
+      class="mb-6 inline-block rounded-full border border-cyan/35 px-4 py-1.5 text-xs font-semibold tracking-[0.22em] uppercase text-cyan [text-shadow:0_0_10px_rgba(0,229,255,0.7)]"
+    >
+      {copy.eyebrow}
+    </span>
+    <h1 class="mb-3.5 text-[clamp(2.6rem,7.5vw,5rem)] leading-[1.05]">
+      <slot name="headline" />
+    </h1>
+    <p class="mx-auto mb-9 max-w-[560px] text-dim">
+      {copy.sub}
+    </p>
+    <div class="mb-14 flex flex-wrap justify-center gap-3.5">
+      <a class="btn btn-primary" href={socials.youtube} rel="noopener" target="_blank">
+        {copy.ctaPrimary}
+      </a>
+      <a class="btn btn-ghost" href={r.videos}>{copy.ctaSecondary}</a>
+    </div>
+  </div>
+
+  {/* Signatur: Retro-Sonne (CSS-Element, animierbar) + Countdown */}
+  <div class="relative -mt-2 h-[300px] sm:h-[330px]">
+    <div class="sun-parallax absolute inset-0 z-[1]" aria-hidden="true">
+      <div class="sun-wrap max-sm:!bottom-[95px] max-sm:!h-[195px] max-sm:!w-[195px]">
+        <div class="sun-glow"></div>
+        <div class="sun"></div>
+      </div>
+    </div>
+    <Countdown lang={lang} />
+  </div>
+</section>

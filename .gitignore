@@ -1,0 +1,27 @@
+# Build
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.*
+.claude/settings.local.json
+
+# Lokale Design-Quelldateien (nicht Teil des Deployments)
+gta6dossier-prototyp-v3.html
+banner.png
+hero.png
+open-graph2.png
+thumbnail2.png
+Kanal Avatar.png

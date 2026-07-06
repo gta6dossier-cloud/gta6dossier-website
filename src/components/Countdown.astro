@@ -1,0 +1,73 @@
+---
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const units = [
+  { id: 'cd-d', label: t(lang, 'countdown.days') },
+  { id: 'cd-h', label: t(lang, 'countdown.hours') },
+  { id: 'cd-m', label: t(lang, 'countdown.minutes') },
+  { id: 'cd-s', label: t(lang, 'countdown.seconds') },
+];
+---
+
+<div
+  class="absolute bottom-24 left-1/2 z-[2] flex -translate-x-1/2 gap-2.5"
+  role="timer"
+  aria-label={t(lang, 'countdown.aria')}
+  id="countdown"
+>
+  {
+    units.map((u) => (
+      <div class="min-w-[62px] rounded-xl border border-pink/50 bg-deep/80 px-2 pt-2.5 pb-2 backdrop-blur-sm shadow-[0_0_20px_rgba(255,45,149,0.25)] sm:min-w-[76px]">
+        <b
+          class="cd-val block font-display text-2xl font-normal text-white [text-shadow:0_0_14px_rgba(0,229,255,0.8)] sm:text-3xl"
+          id={u.id}
+        >
+          –
+        </b>
+        <span class="text-[0.62rem] tracking-[0.18em] uppercase text-dim">{u.label}</span>
+      </div>
+    ))
+  }
+</div>
+<div
+  class="absolute bottom-[66px] left-1/2 z-[2] -translate-x-1/2 text-xs tracking-[0.25em] whitespace-nowrap uppercase text-amber [text-shadow:0_0_10px_rgba(255,179,0,0.8)]"
+>
+  {t(lang, 'countdown.release')}
+</div>
+
+<script>
+  // Countdown zum 19.11.2026, 00:00 lokale Zeit — rein clientseitig
+  const target = new Date(2026, 10, 19, 0, 0, 0).getTime();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const els = {
+    d: document.getElementById('cd-d'),
+    h: document.getElementById('cd-h'),
+    m: document.getElementById('cd-m'),
+    s: document.getElementById('cd-s'),
+  };
+
+  function set(el: HTMLElement | null, value: string) {
+    if (!el || el.textContent === value) return;
+    el.textContent = value;
+    // Sanfter Slide beim Wertwechsel (nur transform/opacity, s. global.css)
+    el.classList.remove('tick');
+    void el.offsetWidth;
+    el.classList.add('tick');
+  }
+
+  function tick() {
+    const diff = Math.max(0, target - Date.now());
+    set(els.d, String(Math.floor(diff / 864e5)));
+    set(els.h, pad(Math.floor((diff % 864e5) / 36e5)));
+    set(els.m, pad(Math.floor((diff % 36e5) / 6e4)));
+    set(els.s, pad(Math.floor((diff % 6e4) / 1e3)));
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>

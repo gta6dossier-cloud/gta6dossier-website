@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import VideoGrid from '../components/VideoGrid.astro';
+import ChannelLinks from '../components/ChannelLinks.astro';
+import { socials } from '../i18n/ui';
+
+const videos = (await getCollection('videos', ({ data }) => data.lang === 'de'))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout
+  lang="de"
+  title="GTA6Dossier – GTA 6 News deutsch, Release, Preis & Analysen"
+  description="Recherchierte GTA 6 News auf Deutsch: Release-Countdown zum 19. November 2026, Preis, Editionen und Fakten-Checks. Unabhängiges Fan-Dossier, zweisprachig DE/EN."
+>
+  <Hero lang="de">
+    <Fragment slot="headline">
+      Das Dossier zu <span class="text-grad text-grad-glow">GTA&nbsp;VI</span>
+    </Fragment>
+  </Hero>
+
+  <section class="py-19" id="videos">
+    <div class="wrap">
+      <div class="mb-9 flex flex-wrap items-baseline justify-between gap-4" data-reveal>
+        <h2 class="sec-title text-[clamp(1.7rem,3.5vw,2.4rem)]">Neueste Videos</h2>
+        <a
+          class="text-sm font-semibold text-cyan hover:[text-shadow:0_0_10px_rgba(0,229,255,0.7)]"
+          href="/videos/">Alle Videos →</a
+        >
+      </div>
+      <VideoGrid videos={videos} lang="de" />
+    </div>
+  </section>
+
+  <section class="bg-gradient-to-b from-deep to-night py-19">
+    <div class="wrap">
+      <div class="mb-9" data-reveal>
+        <h2 class="sec-title text-[clamp(1.7rem,3.5vw,2.4rem)]">Alle Kanäle</h2>
+      </div>
+      <p class="mb-8 max-w-[640px] text-dim" data-reveal>
+        GTA6Dossier erscheint überall dort, wo du unterwegs bist – die Website ist das
+        offizielle Zuhause der Marke.
+      </p>
+      <ChannelLinks lang="de" />
+      <div class="mt-10 text-center" data-reveal>
+        <a class="btn btn-primary" href={socials.youtube} rel="noopener" target="_blank">
+          YouTube-Kanal abonnieren
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
