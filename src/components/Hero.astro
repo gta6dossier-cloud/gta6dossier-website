@@ -1,6 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import heroSky from '../assets/hero-sky.jpg';
+import { Image, getImage } from 'astro:assets';
+import heroPoster from '../assets/hero-poster.jpg';
+import heroLoopUrl from '../assets/hero-loop.mp4?url';
 import Countdown from './Countdown.astro';
 import { routes, socials, type Lang } from '../i18n/ui';
 
@@ -9,6 +10,9 @@ interface Props {
 }
 const { lang } = Astro.props;
 const r = routes[lang];
+
+/* Poster fürs <video>-Element (WebP, eine mittlere Breite reicht) */
+const poster = await getImage({ src: heroPoster, format: 'webp', width: 1280 });
 
 const copy = {
   de: {
@@ -26,58 +30,101 @@ const copy = {
 }[lang];
 ---
 
-<section class="relative overflow-hidden text-center">
-  {/* Ebene 1: Hero-Hintergrund OHNE Sonne und OHNE Grid (leerer Himmel) */}
+<section class="relative overflow-hidden text-center" data-hero>
+  {/* Ebene 1: Poster-Standbild – trägt den LCP, wird immer gerendert */}
   <Image
-    src={heroSky}
+    src={heroPoster}
     alt=""
     aria-hidden="true"
     loading="eager"
     fetchpriority="high"
-    widths={[640, 1024, 1600]}
+    widths={[640, 1024, 1600, 1920]}
     sizes="100vw"
-    class="absolute inset-0 h-full w-full object-cover object-bottom"
+    class="absolute inset-0 h-full w-full object-cover"
   />
-  {/* Abdunklung oben für Lesbarkeit, Auslauf zum Horizont */}
+
+  {/* Ebene 2: stummer Video-Loop. Bekommt seine Quelle erst per JS und
+      nur, wenn weder Reduced Motion noch Save-Data aktiv ist. */}
+  <video
+    class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 [&.is-playing]:opacity-100 motion-reduce:hidden"
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    poster={poster.src}
+    data-hero-video
+    data-src={heroLoopUrl}
+    aria-hidden="true"
+    tabindex="-1"></video>
+
+  {/* Overlay-Scrim für Textlesbarkeit */}
   <div
-    class="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,7,31,0.88)_0%,rgba(18,7,31,0.45)_42%,rgba(18,7,31,0)_68%)]"
+    class="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,7,31,0.86)_0%,rgba(18,7,31,0.55)_45%,rgba(18,7,31,0.62)_100%)]"
+    aria-hidden="true"
+  >
+  </div>
+  {/* Gradient-Blend zum nächsten Abschnitt statt harter Kante */}
+  <div
+    class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-deep"
     aria-hidden="true"
   >
   </div>
 
-  {/* Ebene 2: animiertes Neon-Grid als CSS-Ebene (nicht im Bild) */}
-  <div class="grid-floor" aria-hidden="true">
-    <div class="grid-plane"></div>
-  </div>
-
-  <div class="wrap relative z-[3] pt-[70px]">
+  <div class="wrap relative z-[2] pt-20 pb-16 sm:pt-24 sm:pb-20" data-hero-inner>
     <span
-      class="mb-6 inline-block rounded-full border border-cyan/35 px-4 py-1.5 text-xs font-semibold tracking-[0.22em] uppercase text-cyan [text-shadow:0_0_10px_rgba(0,229,255,0.7)]"
+      class="mb-6 inline-block rounded-full border border-cyan/35 bg-deep/45 px-4 py-1.5 text-xs font-semibold tracking-[0.22em] uppercase text-cyan [text-shadow:0_0_10px_rgba(0,229,255,0.7)]"
+      data-hero-item
     >
       {copy.eyebrow}
     </span>
-    <h1 class="mb-3.5 text-[clamp(2.6rem,7.5vw,5rem)] leading-[1.05]">
+    <h1 class="mb-3.5 text-[clamp(2.6rem,7.5vw,5rem)] leading-[1.05]" data-hero-item>
       <slot name="headline" />
     </h1>
-    <p class="mx-auto mb-9 max-w-[560px] text-dim">
+    <p
+      class="mx-auto mb-9 max-w-[560px] text-cream/85 [text-shadow:0_1px_12px_rgba(18,7,31,0.9)]"
+      data-hero-item
+    >
       {copy.sub}
     </p>
-    <div class="mb-14 flex flex-wrap justify-center gap-3.5">
+    <div class="mb-14 flex flex-wrap justify-center gap-3.5" data-hero-item>
       <a class="btn btn-primary" href={socials.youtube} rel="noopener" target="_blank">
         {copy.ctaPrimary}
       </a>
       <a class="btn btn-ghost" href={r.videos}>{copy.ctaSecondary}</a>
     </div>
-  </div>
-
-  {/* Signatur: Retro-Sonne (CSS-Element, animierbar) + Countdown */}
-  <div class="relative -mt-2 h-[300px] sm:h-[330px]">
-    <div class="sun-parallax absolute inset-0 z-[1]" aria-hidden="true">
-      <div class="sun-wrap max-sm:!bottom-[95px] max-sm:!h-[195px] max-sm:!w-[195px]">
-        <div class="sun-glow"></div>
-        <div class="sun"></div>
-      </div>
+    <div data-hero-item>
+      <Countdown lang={lang} />
     </div>
-    <Countdown lang={lang} />
   </div>
 </section>
+
+<script>
+  // Video-Weiche: kein Video-Request bei Reduced Motion oder Save-Data,
+  // dann bleibt nur das Poster-Standbild stehen.
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData =
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      ?.saveData === true;
+
+  if (video && video.dataset.src && !reduced && !saveData) {
+    // Erst nach dem load-Event + Idle starten: Das Poster-Bild trägt den
+    // LCP, der Video-Request konkurriert nicht mit dem Initial Load.
+    const startVideo = () => {
+      video.src = video.dataset.src!;
+      video.muted = true;
+      video.addEventListener('canplay', () => video.classList.add('is-playing'), {
+        once: true,
+      });
+      video.play().catch(() => {
+        /* Autoplay blockiert → Poster bleibt sichtbar */
+      });
+    };
+    const schedule = () =>
+      'requestIdleCallback' in window
+        ? requestIdleCallback(startVideo, { timeout: 2500 })
+        : setTimeout(startVideo, 600);
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+  }
+</script>

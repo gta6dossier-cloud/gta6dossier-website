@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Farbpalette laut Briefing / Prototyp v3 */
+  /* Farbpalette laut Briefing */
   --color-pink: #ff2d95;
   --color-cyan: #00e5ff;
   --color-amber: #ffb300;
@@ -110,6 +110,7 @@
 .btn-ghost {
   border: 1px solid rgba(0, 229, 255, 0.5);
   color: var(--color-cyan);
+  background: rgba(18, 7, 31, 0.45);
 }
 
 .btn-ghost:hover {
@@ -118,177 +119,72 @@
 }
 
 /* ==========================================================
-   Motion Design (Briefing Sektion 6)
-   Leitplanken: nur transform + opacity, CSS-nativ,
+   Motion Design (Briefing Sektion 6, Phase 1b)
+   GSAP + ScrollTrigger (lazy, src/scripts/motion.ts) plus
+   CSS-Keyframes. Leitplanken: nur transform + opacity,
    prefers-reduced-motion deaktiviert alles.
    ========================================================== */
 
-/* --- Permanente Animation 1: Neon-Grid (endlos auf den
-       Betrachter zulaufend) — eigene CSS-Ebene, nicht im Bild --- */
-.grid-floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: min(46%, 340px);
-  perspective: 420px;
-  perspective-origin: 50% 0%;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
-  pointer-events: none;
+/* --- Hero-Entrance: Elemente starten unsichtbar (nur mit JS und ohne
+       Reduced Motion). Die CSS-Animation ist reines Sicherheitsnetz,
+       falls der GSAP-Chunk nicht lädt — GSAP schaltet sie ab und
+       übernimmt den Stagger. --- */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-hero-item] {
+    opacity: 0;
+    transform: translateY(26px);
+    animation: autoreveal 0.7s ease 2s forwards;
+  }
 }
 
-.grid-plane {
-  position: absolute;
-  left: -60%;
-  right: -60%;
-  top: -100px;
-  height: calc(300% + 100px);
-  transform-origin: 50% 0;
-  transform: rotateX(74deg) translateY(0);
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(0, 229, 255, 0.4) 0 2px,
-      transparent 2px 84px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 229, 255, 0.4) 0 2px,
-      transparent 2px 84px
-    ),
-    linear-gradient(180deg, rgba(0, 229, 255, 0.14), transparent 55%);
-  animation: grid-move 2.2s linear infinite;
+@keyframes autoreveal {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Marquee-Ticker (Neon-Outline-Typo, nahtlose Schleife) --- */
+.marquee {
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
   will-change: transform;
 }
 
-@keyframes grid-move {
-  from {
-    transform: rotateX(74deg) translateY(0);
-  }
+.marquee-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: pre;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(0, 229, 255, 0.75);
+  filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.35));
+}
+
+@keyframes marquee {
   to {
-    transform: rotateX(74deg) translateY(84px);
+    transform: translateX(-50%);
   }
 }
 
-/* --- Permanente Animation 2: Sonnen-Glow (Puls, 5s-Zyklus) --- */
-.sun-wrap {
-  position: absolute;
-  left: 50%;
-  bottom: 120px;
-  transform: translateX(-50%);
-  width: 280px;
-  height: 280px;
-  animation: sunrise 1.4s ease-out both;
-  pointer-events: none;
+/* --- Countdown als Neon-Leuchtschild --- */
+.cd-sign {
+  border: 2px solid rgba(255, 45, 149, 0.55);
+  background: rgba(18, 7, 31, 0.72);
+  backdrop-filter: blur(6px);
+  box-shadow:
+    0 0 24px rgba(255, 45, 149, 0.35),
+    0 0 60px rgba(255, 45, 149, 0.12),
+    inset 0 0 22px rgba(255, 45, 149, 0.12);
 }
 
-.sun-glow {
-  position: absolute;
-  inset: -40px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 120, 60, 0.55) 0%,
-    rgba(255, 45, 149, 0.28) 45%,
-    transparent 70%
-  );
-  animation: glowpulse 5s ease-in-out infinite;
-}
-
-/* Retro-Sonne als reines CSS-Element (Ebenen-Trennung: nicht im Bild) */
-.sun {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #ffb300 0%, #ff8a00 35%, #ff2d95 78%);
-  -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% 55% no-repeat,
-    repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 22px)
-      bottom / 100% 45% no-repeat;
-  mask:
-    linear-gradient(#000 0 0) top / 100% 55% no-repeat,
-    repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 22px)
-      bottom / 100% 45% no-repeat;
-}
-
-@keyframes sunrise {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(60px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-}
-
-@keyframes glowpulse {
-  0%,
-  100% {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-}
-
-/* Optionales Parallax: Sonne scrollt langsamer als der Vordergrund.
-   Nur mit nativen Scroll-Driven Animations, sonst kein Effekt. */
-@supports (animation-timeline: scroll()) {
-  .sun-parallax {
-    animation: sun-drift linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 100vh;
-  }
-
-  @keyframes sun-drift {
-    to {
-      transform: translateY(90px);
-    }
-  }
-}
-
-/* --- Scroll-Reveals ---
-   Klassen werden per JS gesetzt (kein JS = alles sichtbar):
-   .reveal-view  → native CSS Scroll-Driven Animation
-   .reveal       → IntersectionObserver-Fallback, .in macht sichtbar */
-.reveal {
-  opacity: 0;
-  transform: translateY(26px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
-}
-
-.reveal.in {
-  opacity: 1;
-  transform: none;
-}
-
-@supports (animation-timeline: view()) {
-  .reveal-view {
-    animation: reveal-in linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 55%;
-  }
-
-  @keyframes reveal-in {
-    from {
-      opacity: 0;
-      transform: translateY(26px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-
-/* --- Countdown: sanfter Slide beim Sekundenwechsel --- */
+/* Sanfter Slide beim Sekundenwechsel */
 @keyframes cd-tick {
   from {
     opacity: 0;
@@ -326,23 +222,6 @@
   transition: transform 0.15s;
 }
 
-/* Thumbnail-Farbvarianten (Platzhalter, wie Prototyp) */
-.t2 img {
-  filter: hue-rotate(150deg);
-}
-.t3 img {
-  filter: hue-rotate(40deg) saturate(1.15);
-}
-.t4 img {
-  filter: hue-rotate(-65deg);
-}
-.t5 img {
-  filter: hue-rotate(85deg);
-}
-.t6 img {
-  filter: saturate(1.3) contrast(1.05);
-}
-
 /* ---------- Reduced Motion: alles aus ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -351,10 +230,5 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
   }
 }

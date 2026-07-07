@@ -1,0 +1,19 @@
+---
+/**
+ * Marquee-Ticker in Neon-Outline-Typo (dekorativ, daher aria-hidden).
+ * Zwei identische Spuren ergeben die nahtlose Endlos-Schleife,
+ * animiert wird nur `transform` (s. global.css).
+ */
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const track = `${text} · `.repeat(4);
+---
+
+<div class="marquee border-y border-pink/25 bg-deep/70 py-2.5" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-text">{track}</span>
+    <span class="marquee-text">{track}</span>
+  </div>
+</div>

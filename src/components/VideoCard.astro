@@ -7,11 +7,9 @@ import { t, type Lang } from '../i18n/ui';
 interface Props {
   video: CollectionEntry<'videos'>;
   lang: Lang;
-  /** Index für die Farbvariante des Platzhalter-Thumbnails (t1–t6) */
-  index?: number;
   eager?: boolean;
 }
-const { video, lang, index = 0, eager = false } = Astro.props;
+const { video, lang, eager = false } = Astro.props;
 const { title, youtubeId, duration, pubDate, lang: videoLang } = video.data;
 
 const dateFormat = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
@@ -26,7 +24,7 @@ const dateFormat = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
   {/* Facade-Pattern: erst nach Klick wird der Player von youtube-nocookie.com geladen */}
   <button
     type="button"
-    class:list={['relative block aspect-video w-full cursor-pointer', `t${(index % 6) + 1}`]}
+    class="relative block aspect-video w-full cursor-pointer"
     data-embed
     data-yt={youtubeId}
     data-title={title}

@@ -1,10 +1,11 @@
 # gta6dossier.com
 
 Brand-Hub-Website für **GTA6Dossier** – ein zweisprachiges (DE/EN) Faceless-Content-Projekt
-zu GTA 6 News und Analysen. Statische Astro-Site im Synthwave/Vice-City-Look.
+zu GTA 6 News und Analysen. Statische Astro-Site im fotorealistischen Neon-Miami-Look
+(Video-Loop-Hero); die Retro-Sonne existiert nur noch als Logo-Mark im Favicon.
 
-**Stack:** [Astro](https://astro.build) · Tailwind CSS 4 · Cloudflare Pages
-**Briefing:** [website-briefing-gta6dossier.md](website-briefing-gta6dossier.md)
+**Stack:** [Astro](https://astro.build) · Tailwind CSS 4 · GSAP/ScrollTrigger · Cloudflare Pages
+**Briefing:** [website-briefing-gta6dossier-video.md](website-briefing-gta6dossier-video.md) (Phase 1b)
 
 ## Setup
 
@@ -68,12 +69,12 @@ Alle mit `[…]` markierten Stellen mit den endgültigen Angaben füllen, danach
 
 ### Design-Assets
 
-Die Bilder wurden aus dem Design-Prototyp extrahiert und optimiert
-(`scripts/prepare-assets.mjs`): Hero-Himmel ohne Sonne/Grid (`src/assets/hero-sky.jpg`),
-Thumbnail-Platzhalter (`src/assets/thumb-placeholder.jpg`), OG-Image
-(`public/og-image.jpg`). Astro erzeugt daraus beim Build responsive WebP-Varianten.
-Retro-Sonne und Neon-Grid sind reine CSS-Ebenen (animierbar, siehe
-[src/styles/global.css](src/styles/global.css)).
+Der Hero läuft als stummer Video-Loop (`src/assets/hero-loop.mp4`, 1920×1080, 2,3 MB).
+Poster-Standbild und Thumbnail-Platzhalter werden per
+`node scripts/prepare-assets.mjs` direkt aus dem Loop extrahiert (benötigt einmalig
+`npm i --no-save ffmpeg-static`). Astro erzeugt beim Build responsive WebP-Varianten.
+Das Video lädt erst nach dem `load`-Event und nur ohne `prefers-reduced-motion` /
+`Save-Data` – der LCP liegt immer auf dem Poster-Bild.
 
 ## Deployment auf Cloudflare Pages (10 Schritte)
 
@@ -93,8 +94,13 @@ Retro-Sonne und Neon-Grid sind reine CSS-Ebenen (animierbar, siehe
 - **DSGVO:** YouTube-Embeds laden erst nach Klick (Facade) von `youtube-nocookie.com`.
   Fonts (Anton, Poppins) sind self-hosted via Fontsource – kein Google-Fonts-Request,
   keine Cookies, kein Tracking.
-- **Motion Design:** Nur `transform`/`opacity`-Animationen, keine JS-Animations-Bibliotheken.
-  Scroll-Reveals nativ per CSS Scroll-Driven Animations mit IntersectionObserver-Fallback.
-  `prefers-reduced-motion: reduce` deaktiviert sämtliche Animationen.
+- **Motion Design:** GSAP + ScrollTrigger (lokal gebundelt, lazy als eigener Chunk via
+  [src/scripts/motion.ts](src/scripts/motion.ts)) plus CSS-Keyframes; animiert werden nur
+  `transform`/`opacity`. Effekte: Hero-Entrance-Stagger, Hero-Exit (Scrub), Scroll-Reveals
+  (Batch), Marquee-Ticker, Countdown-Leuchtschild mit Count-up.
+  `prefers-reduced-motion: reduce` deaktiviert sämtliche Animationen; ohne JS bleibt
+  alles sichtbar.
+- **Lighthouse (Mobile, gemessen):** Performance 92, Accessibility 96,
+  Best Practices 100, SEO 100.
 - **SEO:** Meta/Open-Graph-Tags, `hreflang`-Alternates, Sitemap
   (`/sitemap-index.xml`), strukturierte Daten (Organization + VideoObject).

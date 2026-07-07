@@ -31,7 +31,7 @@ const jsonLd = {
 ---
 
 <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
-  {videos.map((video, i) => <VideoCard video={video} lang={lang} index={i} />)}
+  {videos.map((video) => <VideoCard video={video} lang={lang} />)}
 </div>
 <p class="mt-6 text-xs text-[#7d6a9e]">{t(lang, 'videos.consent')}</p>
 

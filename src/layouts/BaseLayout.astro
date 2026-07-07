@@ -82,6 +82,11 @@ const orgJsonLd = {
     <meta name="twitter:site" content="@gta6dossier" />
 
     <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} is:inline />
+    {/* Vor dem ersten Paint: markiert JS-Verfügbarkeit für die
+        Hero-Entrance-Startzustände (kein FOUC, ohne JS bleibt alles sichtbar) */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
   </head>
   <body>
     <Header lang={lang} />
@@ -89,27 +94,10 @@ const orgJsonLd = {
     <Footer lang={lang} />
 
     <script>
-      // Scroll-Reveals: nativ per CSS Scroll-Driven Animations,
-      // IntersectionObserver als Fallback. Ohne JS bleibt alles sichtbar,
-      // Reduced Motion deaktiviert den Effekt komplett.
+      // GSAP + ScrollTrigger lazy laden (eigener Chunk), nur ohne
+      // Reduced Motion. Reihenfolge der Effekte: src/scripts/motion.ts
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const els = document.querySelectorAll('[data-reveal]');
-        if (CSS.supports('animation-timeline: view()')) {
-          els.forEach((el) => el.classList.add('reveal-view'));
-        } else {
-          els.forEach((el) => el.classList.add('reveal'));
-          const io = new IntersectionObserver(
-            (entries) =>
-              entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                  entry.target.classList.add('in');
-                  io.unobserve(entry.target);
-                }
-              }),
-            { threshold: 0.15 },
-          );
-          els.forEach((el) => io.observe(el));
-        }
+        import('../scripts/motion').then((m) => m.initMotion());
       }
     </script>
   </body>
