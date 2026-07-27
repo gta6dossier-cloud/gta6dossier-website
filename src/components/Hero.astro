@@ -86,14 +86,24 @@ const copy = {
     >
       {copy.sub}
     </p>
-    <div class="mb-14 flex flex-wrap justify-center gap-3.5" data-hero-item>
-      <a class="btn btn-primary" href={socials.youtube} rel="noopener" target="_blank">
+    <div
+      class="flex flex-col items-center gap-5 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4"
+      data-hero-item
+    >
+      <a
+        class="btn btn-primary order-2 sm:order-1 sm:justify-self-end"
+        href={socials.youtube}
+        rel="noopener"
+        target="_blank"
+      >
         {copy.ctaPrimary}
       </a>
-      <a class="btn btn-ghost" href={r.videos}>{copy.ctaSecondary}</a>
-    </div>
-    <div data-hero-item>
-      <Countdown lang={lang} />
+      <div class="order-1 sm:order-2">
+        <Countdown lang={lang} />
+      </div>
+      <a class="btn btn-ghost order-3 sm:justify-self-start" href={r.videos}>
+        {copy.ctaSecondary}
+      </a>
     </div>
   </div>
 </section>
